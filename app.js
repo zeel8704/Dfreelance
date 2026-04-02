@@ -272,10 +272,14 @@ function addMilestoneInput() {
 async function createJobTx() {
     try {
         const contract = getContract();
-        const title = $('newTitle').value;
-        const scope = $('newScope').value || "N/A";
-        const fl = $('newFL').value;
-        const arb = $('newArb').value;
+        const title = $('newTitle').value.trim();
+        const scope = $('newScope').value.trim() || "N/A";
+        const fl = $('newFL').value.trim();
+        const arb = $('newArb').value.trim();
+
+        if (!title) throw new Error('Job title is required');
+        if (!fl || !ethers.isAddress(fl)) throw new Error('Valid Freelancer address is required');
+        if (!arb || !ethers.isAddress(arb)) throw new Error('Valid Arbitrator address is required');
 
         const descs = [], amts = [];
         let total = 0n;
@@ -580,6 +584,7 @@ async function setFeeTx() {
 async function addArbTx() {
     try {
         const c = getContract(); const addr = $('admArbAddr').value.trim();
+        if (!addr || !ethers.isAddress(addr)) throw new Error('Valid address is required');
         toast('Pending', 'Whitelisting arbitrator...');
         const tx = await c.addArbitrator(addr);
         await tx.wait();
@@ -590,6 +595,7 @@ async function addArbTx() {
 async function removeArbTx() {
     try {
         const c = getContract(); const addr = $('admArbAddr').value.trim();
+        if (!addr || !ethers.isAddress(addr)) throw new Error('Valid address is required');
         const tx = await c.removeArbitrator(addr);
         await tx.wait();
         toast('Removed', `${fmt(addr)} arbitrator status revoked`, 'success');
@@ -599,6 +605,7 @@ async function removeArbTx() {
 async function banUserTx() {
     try {
         const c = getContract(); const addr = $('admUserAddr').value.trim();
+        if (!addr || !ethers.isAddress(addr)) throw new Error('Valid address is required');
         toast('Pending', 'Banning user...');
         const tx = await c.banUser(addr);
         await tx.wait();
@@ -609,6 +616,7 @@ async function banUserTx() {
 async function unbanUserTx() {
     try {
         const c = getContract(); const addr = $('admUserAddr').value.trim();
+        if (!addr || !ethers.isAddress(addr)) throw new Error('Valid address is required');
         const tx = await c.unbanUser(addr);
         await tx.wait();
         toast('Unbanned', `${fmt(addr)} has been unbanned`, 'success');
